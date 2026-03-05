@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Soldier Profile Builder — Ashford</title>
+<style>
+  :root{
+    --bg:#f7f8fb; --card:#ffffff; --muted:#6b7280; --accent:#0f172a;
+    --primary:#0b5fff; --glass: rgba(15,23,42,0.04);
+    --success:#16a34a; --danger:#ef4444;
+    --radius:12px; --shadow: 0 6px 18px rgba(15,23,42,0.08);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:var(--accent);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:linear-gradient(180deg,var(--bg),#ffffff 60%);
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    padding:24px; font-size:15px; line-height:1.4;
+  }
+  header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+  .logo{
+    width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--primary),#7c3aed);
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:var(--shadow)
+  }
+  h1{font-size:20px;margin:0}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+  .layout{display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:start}
+  @media (max-width:980px){ .layout{grid-template-columns:1fr;}}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .form{display:flex;flex-direction:column;gap:12px}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  input[type="text"],input[type="email"],input[type="date"],input[type="number"],textarea,select{
+    width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;background:transparent;font-size:14px;
+  }
+  textarea{min-height:100px;resize:vertical}
+  .row{display:flex;gap:12px}
+  .row .col{flex:1}
+  .small{font-size:13px;color:var(--muted)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:var(--primary);color:white;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  button.ghost{background:transparent;color:var(--primary);border:1px solid rgba(11,95,255,0.12)}
+  button.warn{background:var(--danger)}
+  .preview{padding:18px;display:flex;flex-direction:column;gap:12px}
+  .profile-card{display:flex;gap:16px;align-items:flex-start}
+  .photo{width:120px;height:140px;border-radius:8px;background:var(--glass);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #eef2ff}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .header-info{flex:1}
+  .name{font-size:20px;font-weight:700}
+  .rank{display:inline-block;background:#eef2ff;color:var(--primary);padding:6px 8px;border-radius:999px;font-weight:600;margin-top:6px}
+  .meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .meta{background:var(--glass);padding:8px;border-radius:8px;font-size:13px}
+  .section{margin-top:12px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{background:#f1f5f9;padding:6px 8px;border-radius:999px;font-size:13px;color:var(--muted)}
+  .award{border-left:3px solid #fde68a;padding:8px;background:#fff7ed;border-radius:6px;margin-bottom:8px}
+  .attachments{font-size:13px;color:var(--muted)}
+  .muted{color:var(--muted)}
+  footer.app-controls{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
+  .file-input{display:flex;gap:8px;align-items:center}
+  .small-btn{padding:8px 10px;border-radius:8px;font-size:13px}
+  .danger-text{color:var(--danger);font-weight:600}
+  @media print{
+    body{background:white;padding:0}
+    .no-print{display:none}
+    .card{box-shadow:none;border-radius:0}
+  }
+  input:focus,textarea:focus,button:focus{outline:3px solid rgba(11,95,255,0.12);outline-offset:2px}
+  .flex{display:flex;gap:8px;align-items:center}
+  .spacer{flex:1}
+  .kbd{background:#f3f4f6;border-radius:6px;padding:4px 6px;font-size:12px;color:var(--muted)}
+  .help{font-size:12px;color:var(--muted)}
+  .controls .danger{background:transparent;color:var(--danger);border:1px solid rgba(239,68,68,0.08)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">AS</div>
+  <div>
+    <h1>Soldier Profile Builder</h1>
+    <p class="lead">Create, preview, and export polished soldier profiles. All data stays in your browser.</p>
+  </div>
+  <div class="spacer"></div>
+  <div class="no-print" style="display:flex;gap:8px;align-items:center">
+    <button id="undoBtn" class="ghost small-btn" title="Undo last change (Ctrl+Z)">Undo</button>
+    <button id="saveBtn" class="ghost small-btn" title="Save now">Save</button>
+    <button id="resetBtn" class="ghost small-btn" title="Reset form">Reset</button>
+  </div>
+</header>
+
+<main class="layout" role="main">
+  <section class="card" aria-labelledby="formTitle">
+    <h2 id="formTitle" style="margin-top:0">Profile Editor</h2>
+    <form id="profileForm" class="form" autocomplete="off" novalidate>
+      <div class="row">
+        <div class="col">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text" placeholder="e.g., John Doe" />
+        </div>
+        <div class="col">
+          <label for="rank">Rank</label>
+          <input id="rank" name="rank" type="text" placeholder="e.g., Sergeant" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="serviceNumber">Service number</label>
+          <input id="serviceNumber" name="serviceNumber" type="text" />
+        </div>
+        <div class="col">
+          <label for="unit">Unit</label>
+          <input id="unit" name="unit" type="text" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="dob">Date of birth</label>
+          <input id="dob" name="dob" type="date" />
+        </div>
+        <div class="col">
+          <label for="ageOfJoining">Age of Joining</label>
+          <input id="ageOfJoining" name="ageOfJoining" type="number" min="0" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender">
+            <option value="">— Select —</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Non-binary</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+        <div class="col">
+          <label for="dateOfDeath">Date of death</label>
+          <input id="dateOfDeath" name="dateOfDeath" type="date" />
+        </div>
+      </div>
+
+      <div>
+        <label for="homeAddress">Home address</label>
+        <textarea id="homeAddress" name="homeAddress" placeholder="Street, City, Postcode"></textarea>
+      </div>
+
+      <div>
+        <label for="placeOfBurial">Place of Burial</label>
+        <textarea id="placeOfBurial" name="placeOfBurial" placeholder="Cemetery, location"></textarea>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="shipUsed">Ship used to Travel to UK</label>
+          <input id="shipUsed" name="shipUsed" type="text" />
+        </div>
+        <div class="col">
+          <label for="nationalArchiveRequest">National Archive Record Request</label>
+          <input id="nationalArchiveRequest" name="nationalArchiveRequest" type="text" placeholder="Where submitted or notes" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="mother">Mother</label>
+          <input id="mother" name="mother" type="text" />
+        </div>
+        <div class="col">
+          <label for="father">Father</label>
+          <input id="father" name="father" type="text" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="wife">Wife</label>
+          <input id="wife" name="wife" type="text" />
+        </div>
+        <div class="col">
+          <label for="children">Children</label>
+          <input id="children" name="children" type="text" placeholder="Names or count" />
+        </div>
+      </div>
+
+      <div>
+        <label for="height">Height</label>
+        <input id="height" name="height" type="text" placeholder="e.g., 180 cm" />
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="eyeColor">Eye color</label>
+          <input id="eyeColor" name="eyeColor" type="text" />
+        </div>
+        <div class="col">
+          <label for="hairColor">Hair color</label>
+          <input id="hairColor" name="hairColor" type="text" />
+        </div>
+      </div>
+
+      <div>
+        <label>Photo</label>
+        <div class="file-input">
+          <input id="photoInput" type="file" accept="image/*" />
+          <button type="button" id="pastePhoto" class="ghost small-btn">Paste Image</button>
+          <button type="button" id="clearPhoto" class="ghost small-btn">Clear</button>
+        </div>
+        <div id="photoPreview" class="photo" aria-hidden="true" style="margin-top:8px">
+          <span class="muted">No photo</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="skillsInput">Skills / Specialties</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="skillsInput" type="text" placeholder="Add skill and press Enter" />
+          <button type="button" id="addSkill" class="ghost small-btn">Add</button>
+        </div>
+        <div id="skillsList" class="tags" aria-live="polite" style="margin-top:8px"></div>
+      </div>
+
+      <div>
+        <label>Awards / Decorations</label>
+        <div id="awardsList"></div>
+        <button type="button" id="addAward" class="ghost small-btn">Add award</button>
+      </div>
+
+      <div>
+        <label for="notes">Notes / Biography</label>
+        <textarea id="notes" name="notes" placeholder="Freeform notes or biography"></textarea>
+      </div>
+
+      <div>
+        <label>Attachments (metadata only)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="attachmentInput" type="file" />
+          <button type="button" id="addAttachment" class="ghost small-btn">Add</button>
+        </div>
+        <div id="attachmentsList" class="attachments" style="margin-top:8px"></div>
+      </div>
+
+      <div>
+        <label>Custom fields</label>
+        <div id="customFields"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="customLabel" type="text" placeholder="Label" />
+          <input id="customValue" type="text" placeholder="Value" />
+          <button type="button" id="addCustom" class="ghost small-btn">Add</button>
+        </div>
+      </div>
+
+      <div class="controls no-print" style="margin-top:8px">
+        <button type="button" id="exportJson" class="small-btn">Download JSON</button>
+        <button type="button" id="importJson" class="ghost small-btn">Import JSON</button>
+        <button type="button" id="exportHtml" class="small-btn">Export Document</button>
+        <button type="button" id="printBtn" class="ghost small-btn">Print / Save PDF</button>
+      </div>
+
+      <div class="help small muted">All data is stored locally in your browser. Images are saved as data URLs.</div>
+    </form>
+  </section>
+
+  <aside class="card" aria-labelledby="previewTitle">
+    <h2 id="previewTitle" style="margin-top:0">Live Preview</h2>
+    <div id="preview" class="preview" role="region" aria-live="polite">
+      <!-- preview content injected by JS -->
+    </div>
+    <footer class="app-controls no-print">
+      <div class="small muted">Autosave: <span id="autosaveStatus">Idle</span></div>
+      <div style="display:flex;gap:8px">
+        <button id="downloadHtmlFile" class="ghost small-btn">Download HTML</button>
+        <button id="clearLocal" class="ghost small-btn danger">Clear Local</button>
+      </div>
+    </footer>
+  </aside>
+</main>
+
+<input id="jsonImport" type="file" accept="application/json" style="display:none" />
+
+<script>
+/*
+  Soldier Profile Builder (modified fields)
+  - Removed phone and email fields.
+  - Replaced current posting with Place of Burial and added Date of death.
+  - Changed Age to Age of Joining.
+  - Added Ship used to Travel to UK, Mother, Father, Wife, Children, National Archive Record Request.
+  - Single-file app with autosave, import/export, printable export that omits empty fields.
+*/
+
+/* ---------- Utilities ---------- */
+const uid = () => Math.random().toString(36).slice(2,9);
+const nowISO = () => new Date().toISOString().replace(/[:.]/g,'-');
+
+/* Remove empty values recursively from an object for export */
+function pruneEmpty(obj){
+  if (obj === null) return undefined;
+  if (Array.isArray(obj)){
+    const arr = obj.map(pruneEmpty).filter(v => v !== undefined);
+    return arr.length ? arr : undefined;
+  }
+  if (typeof obj === 'object'){
+    const out = {};
+    for (const k of Object.keys(obj)){
+      const v = pruneEmpty(obj[k]);
+      if (v !== undefined && !(typeof v === 'object' && Object.keys(v).length===0)) out[k]=v;
+    }
+    return Object.keys(out).length ? out : undefined;
+  }
+  if (obj === '' || obj === undefined) return undefined;
+  return obj;
+}
+
+/* Download helper */
+function downloadBlob(filename, content, type='application/octet-stream'){
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 5000);
+}
+
+/* Simple accessible confirmation */
+function confirmAction(message){
+  return confirm(message);
+}
+
+/* ---------- State and Autosave ---------- */
+const STORAGE_KEY = 'soldier_profile_v1';
+let state = {}; // current profile state
+let undoStack = []; // simple undo stack
+const MAX_UNDO = 30;
+let autosaveTimer = null;
+
+/* Push current state to undo stack (shallow copy) */
+function pushUndo(){
+  undoStack.push(JSON.stringify(state));
+  if (undoStack.length > MAX_UNDO) undoStack.shift();
+  document.getElementById('undoBtn').disabled = false;
+}
+
+/* Undo last change */
+function undo(){
+  if (!undoStack.length) return;
+  const last = undoStack.pop();
+  try {
+    state = JSON.parse(last);
+    populateFormFromState(state);
+    renderPreview();
+    saveToLocal('undo');
+  } catch(e){}
+  if (!undoStack.length) document.getElementById('undoBtn').disabled = true;
+}
+
+/* Autosave to localStorage (debounced) */
+function scheduleAutosave(){
+  document.getElementById('autosaveStatus').textContent = 'Saving...';
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(()=> {
+    saveToLocal('autosave');
+    document.getElementById('autosaveStatus').textContent = 'Saved ' + new Date().toLocaleTimeString();
+  }, 600);
+}
+
+/* Save current state to localStorage */
+function saveToLocal(reason='manual'){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e){
+    console.error('Save failed', e);
+  }
+}
+
+/* Load from localStorage */
+function loadFromLocal(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch(e){ return null; }
+}
+
+/* Clear local storage with warning */
+function clearLocal(){
+  if (!confirmAction('This will clear saved profile data from this browser. Continue?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = getSampleProfile();
+  pushUndo();
+  populateFormFromState(state);
+  renderPreview();
+  saveToLocal('clear');
+}
+
+/* ---------- Sample profile (prefill on first load) ---------- */
+function getSampleProfile(){
+  return {
+    fullName: 'Jacob Navaratne',
+    rank: 'Corporal',
+    serviceNumber: 'AS-2012-009',
+    unit: '2nd Infantry, Ashford Regiment',
+    dob: '2012-05-14',
+    ageOfJoining: 12,
+    gender: 'Male',
+    homeAddress: '12 High Street\nAshford\nTN23 1AA',
+    placeOfBurial: 'Ashford Cemetery, Plot 42',
+    dateOfDeath: '',
+    shipUsed: 'SS Britannia',
+    nationalArchiveRequest: 'Kew Archives — Request #A1234',
+    mother: 'Amala Navaratne',
+    father: 'Rohan Navaratne',
+    wife: '',
+    children: '',
+    photo: '',
+    physical: {height:'150 cm', weight:'45 kg', eyeColor:'Brown', hairColor:'Black'},
+    skills: ['First Aid','Navigation','Radio Operation'],
+    awards: [{id:uid(),title:'Service Ribbon',year:'2024',notes:'For exemplary service'}],
+    notes: 'A motivated young soldier with strong leadership potential.',
+    attachments: [{id:uid(),name:'ID Card.pdf',size:23456,type:'application/pdf'}],
+    custom: {PreferredLanguage:'English'}
+  };
+}
+
+/* ---------- Form <-> State binding ---------- */
+const form = document.getElementById('profileForm');
+
+function readFormToState(){
+  // read basic fields
+  const s = {};
+  s.fullName = form.fullName.value.trim();
+  s.rank = form.rank.value.trim();
+  s.serviceNumber = form.serviceNumber.value.trim();
+  s.unit = form.unit.value.trim();
+  s.dob = form.dob.value || '';
+  s.ageOfJoining = form.ageOfJoining.value ? Number(form.ageOfJoining.value) : '';
+  s.gender = form.gender.value || '';
+  s.homeAddress = form.homeAddress.value.trim();
+  s.placeOfBurial = form.placeOfBurial.value.trim();
+  s.dateOfDeath = form.dateOfDeath.value || '';
+  s.shipUsed = form.shipUsed.value.trim();
+  s.nationalArchiveRequest = form.nationalArchiveRequest.value.trim();
+  s.mother = form.mother.value.trim();
+  s.father = form.father.value.trim();
+  s.wife = form.wife.value.trim();
+  s.children = form.children.value.trim();
+  s.photo = state.photo || ''; // photo handled separately
+  s.physical = {
+    height: form.height.value.trim(),
+    weight: state.physical && state.physical.weight ? state.physical.weight : '',
+    eyeColor: form.eyeColor.value.trim(),
+    hairColor: form.hairColor.value.trim()
+  };
+  // weight field was removed from form; keep previous if present
+  s.skills = state.skills || [];
+  s.awards = state.awards || [];
+  s.notes = form.notes.value.trim();
+  s.attachments = state.attachments || [];
+  s.custom = state.custom || {};
+  return s;
+}
+
+/* Populate form inputs from state */
+function populateFormFromState(s){
+  if (!s) return;
+  form.fullName.value = s.fullName || '';
+  form.rank.value = s.rank || '';
+  form.serviceNumber.value = s.serviceNumber || '';
+  form.unit.value = s.unit || '';
+  form.dob.value = s.dob || '';
+  form.ageOfJoining.value = s.ageOfJoining || '';
+  form.gender.value = s.gender || '';
+  form.homeAddress.value = s.homeAddress || '';
+  form.placeOfBurial.value = s.placeOfBurial || '';
+  form.dateOfDeath.value = s.dateOfDeath || '';
+  form.shipUsed.value = s.shipUsed || '';
+  form.nationalArchiveRequest.value = s.nationalArchiveRequest || '';
+  form.mother.value = s.mother || '';
+  form.father.value = s.father || '';
+  form.wife.value = s.wife || '';
+  form.children.value = s.children || '';
+  // physical
+  form.height.value = (s.physical && s.physical.height) || '';
+  // weight may not have an input; preserve if present in state
+  if (!s.physical) s.physical = {};
+  state.physical = s.physical || {};
+  form.eyeColor.value = (s.physical && s.physical.eyeColor) || '';
+  form.hairColor.value = (s.physical && s.physical.hairColor) || '';
+  form.notes.value = s.notes || '';
+  // photo preview
+  state.photo = s.photo || '';
+  renderPhoto();
+  // skills
+  state.skills = s.skills ? [...s.skills] : [];
+  renderSkills();
+  // awards
+  state.awards = s.awards ? s.awards.map(a=>({...a})) : [];
+  renderAwards();
+  // attachments
+  state.attachments = s.attachments ? s.attachments.map(a=>({...a})) : [];
+  renderAttachments();
+  // custom
+  state.custom = s.custom ? {...s.custom} : {};
+  renderCustomFields();
+}
+
+/* ---------- Rendering Preview ---------- */
+function renderPreview(){
+  const p = document.getElementById('preview');
+  p.innerHTML = '';
+  const s = readFormToState();
+  state = {...s, photo: state.photo, skills: state.skills, awards: state.awards, attachments: state.attachments, custom: state.custom, physical: state.physical};
+  // Header
+  const card = document.createElement('div');
+  card.className = 'profile-card';
+  const photoWrap = document.createElement('div');
+  photoWrap.className = 'photo';
+  if (state.photo){
+    const img = document.createElement('img'); img.src = state.photo; img.alt = (state.fullName || 'Profile photo');
+    photoWrap.innerHTML = ''; photoWrap.appendChild(img);
+  } else {
+    photoWrap.innerHTML = '<div style="padding:8px;text-align:center;color:var(--muted)">No photo</div>';
+  }
+  card.appendChild(photoWrap);
+
+  const headerInfo = document.createElement('div');
+  headerInfo.className = 'header-info';
+  const nameEl = document.createElement('div'); nameEl.className='name'; nameEl.textContent = state.fullName || 'Unnamed Soldier';
+  headerInfo.appendChild(nameEl);
+  if (state.rank) {
+    const rankEl = document.createElement('div'); rankEl.className='rank'; rankEl.textContent = state.rank;
+    headerInfo.appendChild(rankEl);
+  }
+  const metaGrid = document.createElement('div'); metaGrid.className='meta-grid';
+  const leftMeta = document.createElement('div'); leftMeta.className='meta';
+  leftMeta.innerHTML = `<strong>Service</strong><div class="small muted">${state.serviceNumber || ''}${state.unit ? ' — ' + state.unit : ''}</div>`;
+  const rightMeta = document.createElement('div'); rightMeta.className='meta';
+  rightMeta.innerHTML = `<strong>Family</strong><div class="small muted">${state.mother ? 'Mother: ' + state.mother + '<br>' : ''}${state.father ? 'Father: ' + state.father + '<br>' : ''}${state.wife ? 'Wife: ' + state.wife + '<br>' : ''}${state.children ? 'Children: ' + state.children : ''}</div>`;
+  metaGrid.appendChild(leftMeta); metaGrid.appendChild(rightMeta);
+  headerInfo.appendChild(metaGrid);
+
+  card.appendChild(headerInfo);
+  p.appendChild(card);
+
+  // Details two-column
+  const details = document.createElement('div'); details.style.display='grid'; details.style.gridTemplateColumns='1fr 1fr'; details.style.gap='12px'; details.className='section';
+  const col1 = document.createElement('div');
+  const col2 = document.createElement('div');
+
+  // Personal info
+  const personal = document.createElement('div');
+  personal.innerHTML = `<strong>Personal</strong>`;
+  const list = document.createElement('div'); list.className='small muted';
+  if (state.dob) list.innerHTML += `<div><strong>DOB:</strong> ${state.dob}</div>`;
+  if (state.ageOfJoining) list.innerHTML += `<div><strong>Age of Joining:</strong> ${state.ageOfJoining}</div>`;
+  if (state.gender) list.innerHTML += `<div><strong>Gender:</strong> ${state.gender}</div>`;
+  if (state.homeAddress) list.innerHTML += `<div><strong>Home:</strong> <div style="white-space:pre-wrap">${escapeHtml(state.homeAddress)}</div></div>`;
+  if (state.placeOfBurial) list.innerHTML += `<div><strong>Place of Burial:</strong> <div style="white-space:pre-wrap">${escapeHtml(state.placeOfBurial)}</div></div>`;
+  if (state.dateOfDeath) list.innerHTML += `<div><strong>Date of death:</strong> ${state.dateOfDeath}</div>`;
+  personal.appendChild(list);
+  col1.appendChild(personal);
+
+  // Travel & archive
+  const travel = document.createElement('div'); travel.className='section';
+  travel.innerHTML = `<strong>Travel / Records</strong>`;
+  const travelList = document.createElement('div'); travelList.className='small muted';
+  if (state.shipUsed) travelList.innerHTML += `<div><strong>Ship to UK:</strong> ${escapeHtml(state.shipUsed)}</div>`;
+  if (state.nationalArchiveRequest) travelList.innerHTML += `<div><strong>National Archive Request:</strong> ${escapeHtml(state.nationalArchiveRequest)}</div>`;
+  travel.appendChild(travelList);
+  col1.appendChild(travel);
+
+  // Physical
+  const physical = document.createElement('div'); physical.className='section';
+  physical.innerHTML = `<strong>Physical</strong>`;
+  const physList = document.createElement('div'); physList.className='small muted';
+  if (state.physical && state.physical.height) physList.innerHTML += `<div><strong>Height:</strong> ${state.physical.height}</div>`;
+  if (state.physical && state.physical.weight) physList.innerHTML += `<div><strong>Weight:</strong> ${state.physical.weight}</div>`;
+  if (state.physical && state.physical.eyeColor) physList.innerHTML += `<div><strong>Eyes:</strong> ${state.physical.eyeColor}</div>`;
+  if (state.physical && state.physical.hairColor) physList.innerHTML += `<div><strong>Hair:</strong> ${state.physical.hairColor}</div>`;
+  physical.appendChild(physList);
+  col2.appendChild(physical);
+
+  // Skills
+  const skills = document.createElement('div'); skills.className='section';
+  skills.innerHTML = `<strong>Skills / Specialties</strong>`;
+  const tags = document.createElement('div'); tags.className='tags';
+  (state.skills || []).forEach(sk=>{
+    const t = document.createElement('div'); t.className='tag'; t.textContent = sk; tags.appendChild(t);
+  });
+  skills.appendChild(tags);
+  col2.appendChild(skills);
+
+  // Awards
+  const awards = document.createElement('div'); awards.className='section';
+  awards.innerHTML = `<strong>Awards / Decorations</strong>`;
+  (state.awards || []).forEach(a=>{
+    const aw = document.createElement('div'); aw.className='award';
+    aw.innerHTML = `<div style="font-weight:700">${escapeHtml(a.title || '')} ${a.year ? ' — ' + escapeHtml(a.year) : ''}</div><div class="small muted">${escapeHtml(a.notes || '')}</div>`;
+    awards.appendChild(aw);
+  });
+  col2.appendChild(awards);
+
+  details.appendChild(col1); details.appendChild(col2);
+  p.appendChild(details);
+
+  // Notes
+  if (state.notes){
+    const notes = document.createElement('div'); notes.className='section';
+    notes.innerHTML = `<strong>Notes / Biography</strong><div style="white-space:pre-wrap" class="small muted">${escapeHtml(state.notes)}</div>`;
+    p.appendChild(notes);
+  }
+
+  // Attachments
+  if (state.attachments && state.attachments.length){
+    const att = document.createElement('div'); att.className='section';
+    att.innerHTML = `<strong>Attachments</strong>`;
+    const list = document.createElement('div'); list.className='attachments';
+    state.attachments.forEach(a=>{
+      const el = document.createElement('div'); el.textContent = `${a.name} (${Math.round((a.size||0)/1024)} KB)`;
+      list.appendChild(el);
+    });
+    att.appendChild(list);
+    p.appendChild(att);
+  }
+
+  // Custom fields
+  if (state.custom && Object.keys(state.custom).length){
+    const cf = document.createElement('div'); cf.className='section';
+    cf.innerHTML = `<strong>Custom fields</strong>`;
+    const list = document.createElement('div'); list.className='small muted';
+    for (const k of Object.keys(state.custom)){
+      list.innerHTML += `<div><strong>${escapeHtml(k)}:</strong> ${escapeHtml(state.custom[k])}</div>`;
+    }
+    cf.appendChild(list);
+    p.appendChild(cf);
+  }
+}
+
+/* Escape HTML for safe insertion */
+function escapeHtml(s){
+  if (!s && s !== 0) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- Photo handling ---------- */
+const photoInput = document.getElementById('photoInput');
+const pastePhotoBtn = document.getElementById('pastePhoto');
+const clearPhotoBtn = document.getElementById('clearPhoto');
+
+photoInput.addEventListener('change', async (e)=>{
+  const f = e.target.files[0];
+  if (!f) return;
+  const data = await fileToDataURL(f);
+  pushUndo();
+  state.photo = data;
+  renderPhoto();
+  scheduleAutosave();
+  renderPreview();
+});
+
+pastePhotoBtn.addEventListener('click', async ()=>{
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items){
+      for (const type of item.types){
+        if (type.startsWith('image/')){
+          const blob = await item.getType(type);
+          const data = await fileToDataURL(blob);
+          pushUndo();
+          state.photo = data;
+          renderPhoto();
+          scheduleAutosave();
+          renderPreview();
+          return;
+        }
+      }
+    }
+    alert('No image found on clipboard. You can paste an image directly into the page (Ctrl+V) or use the file picker.');
+  } catch(e){
+    alert('Clipboard image paste not supported in this browser. Use file upload instead.');
+  }
+});
+
+clearPhotoBtn.addEventListener('click', ()=>{
+  if (!state.photo) return;
+  if (!confirmAction('Remove photo?')) return;
+  pushUndo();
+  state.photo = '';
+  renderPhoto();
+  scheduleAutosave();
+  renderPreview();
+});
+
+function renderPhoto(){
+  const preview = document.getElementById('photoPreview');
+  preview.innerHTML = '';
+  if (state.photo){
+    const img = document.createElement('img'); img.src = state.photo; img.alt = state.fullName || 'Photo';
+    preview.appendChild(img);
+  } else {
+    preview.innerHTML = '<span class="muted">No photo</span>';
+  }
+}
+
+/* Convert file/blob to data URL */
+function fileToDataURL(file){
+  return new Promise((res, rej)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>res(reader.result);
+    reader.onerror = rej;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- Skills input ---------- */
+const skillsInput = document.getElementById('skillsInput');
+const addSkillBtn = document.getElementById('addSkill');
+const skillsList = document.getElementById('skillsList');
+
+addSkillBtn.addEventListener('click', addSkill);
+skillsInput.addEventListener('keydown', (e)=>{ if (e.key === 'Enter'){ e.preventDefault(); addSkill(); }});
+
+function addSkill(){
+  const v = skillsInput.value.trim();
+  if (!v) return;
+  pushUndo();
+  state.skills = state.skills || [];
+  if (!state.skills.includes(v)) state.skills.push(v);
+  skillsInput.value = '';
+  renderSkills();
+  scheduleAutosave();
+  renderPreview();
+}
+
+function renderSkills(){
+  skillsList.innerHTML = '';
+  (state.skills || []).forEach((s, idx)=>{
+    const el = document.createElement('div'); el.className='tag'; el.textContent = s;
+    el.tabIndex = 0;
+    el.title = 'Click to remove';
+    el.addEventListener('click', ()=>{ pushUndo(); state.skills.splice(idx,1); renderSkills(); scheduleAutosave(); renderPreview(); });
+    skillsList.appendChild(el);
+  });
+}
+
+/* ---------- Awards (repeatable) ---------- */
+const awardsList = document.getElementById('awardsList');
+const addAwardBtn = document.getElementById('addAward');
+
+addAwardBtn.addEventListener('click', ()=>{
+  pushUndo();
+  state.awards = state.awards || [];
+  state.awards.push({id:uid(), title:'', year:'', notes:''});
+  renderAwards();
+  scheduleAutosave();
+  renderPreview();
+});
+
+function renderAwards(){
+  awardsList.innerHTML = '';
+  (state.awards || []).forEach((a, idx)=>{
+    const wrap = document.createElement('div'); wrap.style.display='flex'; wrap.style.gap='8px'; wrap.style.marginBottom='8px';
+    wrap.innerHTML = `
+      <input data-award-index="${idx}" data-award-field="title" placeholder="Title" value="${escapeHtml(a.title||'')}" />
+      <input data-award-index="${idx}" data-award-field="year" placeholder="Year" style="width:80px" value="${escapeHtml(a.year||'')}" />
+      <input data-award-index="${idx}" data-award-field="notes" placeholder="Notes" value="${escapeHtml(a.notes||'')}" />
+      <button data-award-remove="${idx}" class="ghost small-btn">Remove</button>
+    `;
+    awardsList.appendChild(wrap);
+  });
+  // attach listeners
+  awardsList.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', (e)=>{
+      const idx = Number(e.target.dataset.awardIndex);
+      const field = e.target.dataset.awardField;
+      pushUndo();
+      state.awards[idx][field] = e.target.value;
+      scheduleAutosave();
+      renderPreview();
+    });
+  });
+  awardsList.querySelectorAll('button[data-award-remove]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const idx = Number(e.target.getAttribute('data-award-remove'));
+      if (!confirmAction('Remove this award?')) return;
+      pushUndo();
+      state.awards.splice(idx,1);
+      renderAwards();
+      scheduleAutosave();
+      renderPreview();
+    });
+  });
+}
+
+/* ---------- Attachments (metadata only) ---------- */
+const attachmentInput = document.getElementById('attachmentInput');
+const addAttachmentBtn = document.getElementById('addAttachment');
+const attachmentsList = document.getElementById('attachmentsList');
+
+addAttachmentBtn.addEventListener('click', ()=>{
+  const f = attachmentInput.files[0];
+  if (!f) { alert('Choose a file first'); return; }
+  pushUndo();
+  state.attachments = state.attachments || [];
+  state.attachments.push({id:uid(), name:f.name, size:f.size, type:f.type});
+  attachmentInput.value = '';
+  renderAttachments();
+  scheduleAutosave();
+  renderPreview();
+});
+
+function renderAttachments(){
+  attachmentsList.innerHTML = '';
+  (state.attachments || []).forEach((a, idx)=>{
+    const el = document.createElement('div'); el.style.display='flex'; el.style.justifyContent='space-between'; el.style.alignItems='center';
+    el.innerHTML = `<div>${escapeHtml(a.name)} <span class="small muted">(${Math.round((a.size||0)/1024)} KB)</span></div>
+      <div><button data-attach-remove="${idx}" class="ghost small-btn">Remove</button></div>`;
+    attachmentsList.appendChild(el);
+  });
+  attachmentsList.querySelectorAll('button[data-attach-remove]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const idx = Number(e.target.getAttribute('data-attach-remove'));
+      if (!confirmAction('Remove attachment metadata?')) return;
+      pushUndo();
+      state.attachments.splice(idx,1);
+      renderAttachments();
+      scheduleAutosave();
+      renderPreview();
+    });
+  });
+}
+
+/* ---------- Custom fields ---------- */
+const customFieldsDiv = document.getElementById('customFields');
+const addCustomBtn = document.getElementById('addCustom');
+addCustomBtn.addEventListener('click', ()=>{
+  const label = document.getElementById('customLabel').value.trim();
+  const value = document.getElementById('customValue').value.trim();
+  if (!label) { alert('Label required'); return; }
+  pushUndo();
+  state.custom = state.custom || {};
+  state.custom[label] = value;
+  document.getElementById('customLabel').value=''; document.getElementById('customValue').value='';
+  renderCustomFields();
+  scheduleAutosave();
+  renderPreview();
+});
+
+function renderCustomFields(){
+  customFieldsDiv.innerHTML = '';
+  if (!state.custom) state.custom = {};
+  for (const k of Object.keys(state.custom)){
+    const wrap = document.createElement('div'); wrap.style.display='flex'; wrap.style.gap='8px'; wrap.style.marginBottom='8px';
+    wrap.innerHTML = `<input data-custom-key="${escapeHtml(k)}" value="${escapeHtml(state.custom[k])}" />
+      <button data-custom-remove="${escapeHtml(k)}" class="ghost small-btn">Remove</button>`;
+    customFieldsDiv.appendChild(wrap);
+  }
+  customFieldsDiv.querySelectorAll('input[data-custom-key]').forEach(inp=>{
+    inp.addEventListener('input', (e)=>{
+      const key = e.target.getAttribute('data-custom-key');
+      pushUndo();
+      state.custom[key] = e.target.value;
+      scheduleAutosave();
+      renderPreview();
+    });
+  });
+  customFieldsDiv.querySelectorAll('button[data-custom-remove]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const key = e.target.getAttribute('data-custom-remove');
+      if (!confirmAction('Remove custom field "'+key+'"?')) return;
+      pushUndo();
+      delete state.custom[key];
+      renderCustomFields();
+      scheduleAutosave();
+      renderPreview();
+    });
+  });
+}
+
+/* ---------- Import / Export JSON ---------- */
+const exportJsonBtn = document.getElementById('exportJson');
+const importJsonBtn = document.getElementById('importJson');
+const jsonImportInput = document.getElementById('jsonImport');
+
+exportJsonBtn.addEventListener('click', ()=>{
+  const s = readFormToState();
+  // include photo, skills, awards, attachments, custom from state
+  s.photo = state.photo || '';
+  s.skills = state.skills || [];
+  s.awards = state.awards || [];
+  s.attachments = state.attachments || [];
+  s.custom = state.custom || {};
+  const pruned = pruneEmpty(s);
+  if (!pruned) { alert('No data to export. Fill some fields first.'); return; }
+  const name = (s.fullName ? s.fullName.replace(/\s+/g,'_') : 'unnamed') + '_' + nowISO();
+  downloadBlob(`soldier_profile_${name}.json`, JSON.stringify(pruned, null, 2), 'application/json');
+});
+
+importJsonBtn.addEventListener('click', ()=> jsonImportInput.click());
+jsonImportInput.addEventListener('change', async (e)=>{
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const text = await f.text();
+    const parsed = JSON.parse(text);
+    if (typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid profile structure: expected an object.');
+    // Ask merge or replace
+    const merge = confirm('Merge imported data with current profile? (Cancel to replace)');
+    pushUndo();
+    if (merge){
+      // Merge: imported keys overwrite existing; unknown fields preserved as custom
+      const current = readFormToState();
+      const known = ['fullName','rank','serviceNumber','unit','dob','ageOfJoining','gender','homeAddress','placeOfBurial','dateOfDeath','shipUsed','nationalArchiveRequest','mother','father','wife','children','photo','physical','skills','awards','notes','attachments','custom'];
+      for (const k of Object.keys(parsed)){
+        if (known.includes(k)){
+          current[k] = parsed[k];
+        } else {
+          current.custom = current.custom || {};
+          current.custom[k] = parsed[k];
+        }
+      }
+      state = {...state, ...current};
+    } else {
+      // Replace: set state to parsed, but ensure structure
+      state = {
+        fullName: parsed.fullName || '',
+        rank: parsed.rank || '',
+        serviceNumber: parsed.serviceNumber || '',
+        unit: parsed.unit || '',
+        dob: parsed.dob || '',
+        ageOfJoining: parsed.ageOfJoining || '',
+        gender: parsed.gender || '',
+        homeAddress: parsed.homeAddress || '',
+        placeOfBurial: parsed.placeOfBurial || '',
+        dateOfDeath: parsed.dateOfDeath || '',
+        shipUsed: parsed.shipUsed || '',
+        nationalArchiveRequest: parsed.nationalArchiveRequest || '',
+        mother: parsed.mother || '',
+        father: parsed.father || '',
+        wife: parsed.wife || '',
+        children: parsed.children || '',
+        photo: parsed.photo || '',
+        physical: parsed.physical || {},
+        skills: parsed.skills || [],
+        awards: parsed.awards || [],
+        notes: parsed.notes || '',
+        attachments: parsed.attachments || [],
+        custom: parsed.custom || {}
+      };
+      // preserve unknown fields as custom
+      for (const k of Object.keys(parsed)){
+        if (!Object.keys(state).includes(k)){
+          state.custom = state.custom || {};
+          state.custom[k] = parsed[k];
+        }
+      }
+    }
+    populateFormFromState(state);
+    renderPreview();
+    saveToLocal('import');
+    alert('Import successful.');
+  } catch(err){
+    alert('Import failed: ' + (err.message || err));
+  } finally {
+    jsonImportInput.value = '';
+  }
+});
+
+/* ---------- Export printable HTML ---------- */
+const exportHtmlBtn = document.getElementById('exportHtml');
+const downloadHtmlFileBtn = document.getElementById('downloadHtmlFile');
+const printBtn = document.getElementById('printBtn');
+
+function buildExportHtml(s){
+  const pruned = pruneEmpty(s);
+  if (!pruned) return null;
+  const title = escapeHtml(s.fullName || 'Soldier Profile');
+  const photoTag = s.photo ? `<img src="${s.photo}" alt="${title}" style="width:140px;height:160px;object-fit:cover;border-radius:8px;border:1px solid #e6e9ef">` : '';
+  const classificationTop = 'ASHFORD SCHOOL CLASSIFIED DOCUMENT';
+  const classificationBy = 'CLASSIFIED BY JACOB NAVARATNE, BORN 2012';
+  const css = `
+    body{font-family:Inter,system-ui,Arial,sans-serif;color:#0f172a;margin:24px}
+    .report{max-width:900px;margin:0 auto;border:1px solid #e6e9ef;padding:24px;border-radius:10px}
+    header{display:flex;gap:18px;align-items:center;border-bottom:1px solid #eef2ff;padding-bottom:12px;margin-bottom:12px}
+    .title{font-size:22px;font-weight:700}
+    .classification{color:#7c3aed;font-weight:800;margin-left:auto}
+    .two-col{display:grid;grid-template-columns:160px 1fr;gap:18px}
+    .details{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+    .section{margin-top:12px}
+    .label{font-weight:700;color:#374151}
+    .value{color:#111827}
+    .tag{display:inline-block;background:#f3f4f6;padding:6px 8px;border-radius:999px;margin:4px 6px 4px 0}
+    footer{margin-top:18px;border-top:1px solid #eef2ff;padding-top:12px;color:#6b7280;font-size:13px}
+    @media print{body{margin:0}.report{border:none;border-radius:0;padding:12px}}
+  `;
+  let personalHtml = '';
+  if (s.dob) personalHtml += `<div><span class="label">DOB:</span> <span class="value">${escapeHtml(s.dob)}</span></div>`;
+  if (s.ageOfJoining) personalHtml += `<div><span class="label">Age of Joining:</span> <span class="value">${escapeHtml(String(s.ageOfJoining))}</span></div>`;
+  if (s.gender) personalHtml += `<div><span class="label">Gender:</span> <span class="value">${escapeHtml(s.gender)}</span></div>`;
+  if (s.homeAddress) personalHtml += `<div><span class="label">Home:</span> <div class="value" style="white-space:pre-wrap">${escapeHtml(s.homeAddress)}</div></div>`;
+  if (s.placeOfBurial) personalHtml += `<div><span class="label">Place of Burial:</span> <div class="value" style="white-space:pre-wrap">${escapeHtml(s.placeOfBurial)}</div></div>`;
+  if (s.dateOfDeath) personalHtml += `<div><span class="label">Date of death:</span> <span class="value">${escapeHtml(s.dateOfDeath)}</span></div>`;
+
+  let travelHtml = '';
+  if (s.shipUsed) travelHtml += `<div><span class="label">Ship to UK:</span> <span class="value">${escapeHtml(s.shipUsed)}</span></div>`;
+  if (s.nationalArchiveRequest) travelHtml += `<div><span class="label">National Archive Request:</span> <span class="value">${escapeHtml(s.nationalArchiveRequest)}</span></div>`;
+
+  let physicalHtml = '';
+  if (s.physical){
+    if (s.physical.height) physicalHtml += `<div><span class="label">Height:</span> <span class="value">${escapeHtml(s.physical.height)}</span></div>`;
+    if (s.physical.weight) physicalHtml += `<div><span class="label">Weight:</span> <span class="value">${escapeHtml(s.physical.weight)}</span></div>`;
+    if (s.physical.eyeColor) physicalHtml += `<div><span class="label">Eyes:</span> <span class="value">${escapeHtml(s.physical.eyeColor)}</span></div>`;
+    if (s.physical.hairColor) physicalHtml += `<div><span class="label">Hair:</span> <span class="value">${escapeHtml(s.physical.hairColor)}</span></div>`;
+  }
+
+  let skillsHtml = '';
+  if (s.skills && s.skills.length) skillsHtml = s.skills.map(x=>`<span class="tag">${escapeHtml(x)}</span>`).join('');
+
+  let awardsHtml = '';
+  if (s.awards && s.awards.length){
+    awardsHtml = s.awards.map(a=>`<div style="margin-bottom:8px"><div style="font-weight:700">${escapeHtml(a.title||'')}</div><div style="color:#374151">${escapeHtml(a.year||'')}</div><div style="color:#6b7280">${escapeHtml(a.notes||'')}</div></div>`).join('');
+  }
+
+  let notesHtml = s.notes ? `<div class="section"><div class="label">Notes</div><div style="white-space:pre-wrap;margin-top:6px">${escapeHtml(s.notes)}</div></div>` : '';
+
+  let attachmentsHtml = '';
+  if (s.attachments && s.attachments.length){
+    attachmentsHtml = `<div class="section"><div class="label">Attachments</div><ul>${s.attachments.map(a=>`<li>${escapeHtml(a.name)} (${Math.round((a.size||0)/1024)} KB)</li>`).join('')}</ul></div>`;
+  }
+
+  let familyHtml = '';
+  if (s.mother || s.father || s.wife || s.children){
+    familyHtml = `<div class="section"><div class="label">Family</div><div style="margin-top:6px">${s.mother ? `<div><strong>Mother:</strong> ${escapeHtml(s.mother)}</div>` : ''}${s.father ? `<div><strong>Father:</strong> ${escapeHtml(s.father)}</div>` : ''}${s.wife ? `<div><strong>Wife:</strong> ${escapeHtml(s.wife)}</div>` : ''}${s.children ? `<div><strong>Children:</strong> ${escapeHtml(s.children)}</div>` : ''}</div></div>`;
+  }
+
+  let customHtml = '';
+  if (s.custom && Object.keys(s.custom).length){
+    customHtml = `<div class="section"><div class="label">Custom fields</div><div style="margin-top:6px">${Object.keys(s.custom).map(k=>`<div><strong>${escapeHtml(k)}:</strong> ${escapeHtml(String(s.custom[k]))}</div>`).join('')}</div></div>`;
+  }
+
+  const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
+<style>${css}</style>
+</head>
+<body>
+  <div class="report" role="document" aria-label="Soldier profile">
+    <header>
+      <div style="display:flex;flex-direction:column">
+        <div class="title">${title}</div>
+        <div style="color:#6b7280">${escapeHtml(s.rank || '')}${s.unit ? ' • ' + escapeHtml(s.unit) : ''}</div>
+      </div>
+      <div style="margin-left:auto">${photoTag}</div>
+      <div class="classification" style="width:100%;text-align:center;margin-top:8px;font-size:14px">${classificationTop}</div>
+    </header>
+
+    <div class="two-col">
+      <div>
+        <div style="font-weight:700;color:#374151">Service</div>
+        <div style="margin-top:6px;color:#111827">${escapeHtml(s.serviceNumber || '')}</div>
+        ${personalHtml ? `<div class="section">${personalHtml}</div>` : ''}
+        ${travelHtml ? `<div class="section"><div class="label">Travel / Records</div>${travelHtml}</div>` : ''}
+        ${familyHtml}
+      </div>
+      <div>
+        ${skillsHtml ? `<div class="section"><div class="label">Skills</div><div style="margin-top:8px">${skillsHtml}</div></div>` : ''}
+        ${awardsHtml ? `<div class="section"><div class="label">Awards</div>${awardsHtml}</div>` : ''}
+        ${notesHtml}
+        ${attachmentsHtml}
+        ${customHtml}
+      </div>
+    </div>
+
+    <footer>
+      <div style="text-align:center;margin-top:12px">${classificationBy}</div>
+    </footer>
+  </div>
+</body>
+</html>`;
+  return html;
+}
+
+exportHtmlBtn.addEventListener('click', ()=>{
+  const s = readFormToState();
+  s.photo = state.photo || '';
+  s.skills = state.skills || [];
+  s.awards = state.awards || [];
+  s.attachments = state.attachments || [];
+  s.custom = state.custom || {};
+  const pruned = pruneEmpty(s);
+  if (!pruned){ alert('No data to export. Fill some fields first.'); return; }
+  const html = buildExportHtml(s);
+  if (!html){ alert('Nothing to export.'); return; }
+  const name = (s.fullName ? s.fullName.replace(/\s+/g,'_') : 'unnamed') + '_' + nowISO();
+  downloadBlob(`soldier_profile_${name}.html`, html, 'text/html');
+});
+
+downloadHtmlFileBtn.addEventListener('click', ()=>{
+  exportHtmlBtn.click();
+});
+
+printBtn.addEventListener('click', ()=>{
+  const s = readFormToState();
+  s.photo = state.photo || '';
+  s.skills = state.skills || [];
+  s.awards = state.awards || [];
+  s.attachments = state.attachments || [];
+  s.custom = state.custom || {};
+  const pruned = pruneEmpty(s);
+  if (!pruned){ alert('No data to print. Fill some fields first.'); return; }
+  const html = buildExportHtml(s);
+  if (!html) return;
+  const w = window.open('', '_blank');
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+  w.onload = ()=>{ w.focus(); w.print(); };
+});
+
+/* ---------- Form change handling ---------- */
+form.addEventListener('input', (e)=>{
+  if (!form._pushed){
+    pushUndo();
+    form._pushed = true;
+    setTimeout(()=> form._pushed = false, 800);
+  }
+  state = {...readFormToState(), photo: state.photo, skills: state.skills, awards: state.awards, attachments: state.attachments, custom: state.custom, physical: state.physical};
+  scheduleAutosave();
+  renderPreview();
+});
+
+/* ---------- Save / Reset / Undo buttons ---------- */
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  state = {...readFormToState(), photo: state.photo, skills: state.skills, awards: state.awards, attachments: state.attachments, custom: state.custom, physical: state.physical};
+  saveToLocal('manual');
+  document.getElementById('autosaveStatus').textContent = 'Saved manually ' + new Date().toLocaleTimeString();
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if (!confirmAction('Reset form to empty? This will not clear local saved data.')) return;
+  pushUndo();
+  state = {};
+  populateFormFromState(state);
+  renderPreview();
+  scheduleAutosave();
+});
+
+document.getElementById('clearLocal').addEventListener('click', clearLocal);
+document.getElementById('undoBtn').addEventListener('click', undo);
+
+/* Keyboard shortcut for undo (Ctrl+Z) */
+window.addEventListener('keydown', (e)=>{
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
+    e.preventDefault(); undo();
+  }
+});
+
+/* ---------- Initialization ---------- */
+function init(){
+  const saved = loadFromLocal();
+  if (saved){
+    state = saved;
+  } else {
+    state = getSampleProfile();
+    saveToLocal('initial');
+  }
+  state.skills = state.skills || [];
+  state.awards = state.awards || [];
+  state.attachments = state.attachments || [];
+  state.custom = state.custom || {};
+  populateFormFromState(state);
+  renderPreview();
+  document.getElementById('autosaveStatus').textContent = 'Loaded';
+  document.getElementById('undoBtn').disabled = true;
+}
+
+/* ---------- Helper: escape for attribute values ---------- */
+function attrEscape(s){ return String(s||'').replace(/"/g,'&quot;'); }
+
+init();
+
+/* ---------- Comments on key functions ----------
+  - Autosave: scheduleAutosave debounces saves to localStorage to avoid excessive writes.
+  - Export filter: pruneEmpty removes empty strings, nulls, empty arrays/objects before export.
+  - Import merge: when merging, unknown top-level fields are preserved as custom fields.
+  - Undo: simple stack stores JSON snapshots; pushUndo called before destructive changes.
+  - Photo storage: images are converted to data URLs and stored in state.photo and localStorage.
+  - Attachments: only metadata (name,size,type) is stored, not file contents.
+  - Exported HTML includes exact required strings:
+      ASHFORD SCHOOL CLASSIFIED DOCUMENT
+      CLASSIFIED BY JACOB NAVARATNE, BORN 2012
+    and omits empty fields by using pruneEmpty and conditional rendering.
+*/
+</script>
+</body>
+</html>
